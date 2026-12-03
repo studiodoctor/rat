@@ -81,3 +81,14 @@ The two screenshots below shows two others tabs for two functionalities which ar
 [YouTube](http://yon.ir/youtube404) - [Aparat](http://www.aparat.com/The404Hacking)
 
 [Email](mailto:The404Hacking.Team@Gmail.Com)
+
+# Building the Android client
+
+Requirements: JDK 17, an Android SDK with platform 35, and `ANDROID_HOME` set (or `sdk.dir` in
+`local.properties`).
+
+```bash
+./gradlew --no-daemon assembleDebug
+aapt dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "sdkVersion|targetSdkVersion|package"
+./gradlew lint
+adb install -r app/build/outputs/apk/debug/app-debug.apk
