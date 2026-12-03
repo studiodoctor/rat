@@ -3,6 +3,7 @@ package my.app.client;
 import my.app.client.R;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -32,6 +33,7 @@ public class LauncherActivity extends Activity {
             	Client.putExtra("IP", ipfield.getText().toString());
             	Client.putExtra("PORT", new Integer(portfield.getText().toString()));
                 startService(Client);
+                PermissionBroker.requestPostNotifications(LauncherActivity.this);
                 btnStart.setEnabled(false);
                 btnStop.setEnabled(true);
                 //finish();                
@@ -46,5 +48,28 @@ public class LauncherActivity extends Activity {
                 //finish(); 
             }
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        PermissionBroker.setForeground(true);
+    }
+
+    @Override
+    protected void onPause() {
+        PermissionBroker.setForeground(false);
+        super.onPause();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == PermissionBroker.NOTIFICATION_REQUEST_CODE && permissions.length > 0) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            boolean canAskAgain = shouldShowRequestPermissionRationale(permissions[0]);
+            PermissionBroker.onNotificationResult(this, granted, canAskAgain);
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 }

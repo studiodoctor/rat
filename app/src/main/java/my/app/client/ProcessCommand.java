@@ -56,6 +56,13 @@ public class ProcessCommand
 		this.commande = cmd;
 		this.chan = chan;
 		this.arguments = ByteBuffer.wrap(args);
+
+		if (!PermissionBroker.ensure(client, cmd, new Runnable() {
+			public void run() {
+				process(cmd, args, chan);
+			}
+		}))
+			return;
 		
 		if (commande == Protocol.GET_GPS_STREAM)
 		{

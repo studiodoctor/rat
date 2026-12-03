@@ -92,3 +92,17 @@ Requirements: JDK 17, an Android SDK with platform 35, and `ANDROID_HOME` set (o
 aapt dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "sdkVersion|targetSdkVersion|package"
 ./gradlew lint
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+## Runtime permissions (M3)
+
+The client asks for each permission the first time a command needs it, not at
+startup. `PermissionBroker` maps a command to its permission and
+`PermissionActivity` owns the system dialog. A grant replays the command that
+triggered the request; a denial sends an error packet (`LogPacket`) to the
+server; a permission the user permanently refused opens the app's settings page.
+`POST_NOTIFICATIONS` is requested when the user taps Start on API 33+.
+
+A request needs the app in the foreground, because Android 12+ blocks activity
+starts from the background. A command that arrives while the app is backgrounded
+and whose permission is missing gets the error packet instead of a dialog, and
+succeeds on the next attempt once the permission is granted.

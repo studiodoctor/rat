@@ -3,10 +3,12 @@ package my.app.Library;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.net.ConnectivityManager;
@@ -47,6 +49,9 @@ public class AdvancedSystemInfo {
 	}
 	
 	public void phoneInfo() {
+		if (ctx.checkSelfPermission(Manifest.permission.READ_PHONE_STATE)
+				!= PackageManager.PERMISSION_GRANTED)
+			return;
         TelephonyManager tm = (TelephonyManager) ctx.getSystemService(Context.TELEPHONY_SERVICE);
         p.setPhoneNumber(tm.getLine1Number());
         p.setIMEI(tm.getDeviceId());

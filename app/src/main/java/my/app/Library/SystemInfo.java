@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.util.Hashtable;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.telephony.TelephonyManager;
 
 public class SystemInfo {
@@ -18,12 +20,19 @@ public class SystemInfo {
 		tm = (TelephonyManager) ctx.getSystemService(Context.TELEPHONY_SERVICE);
 	}
 	
+		private boolean canReadPhoneState() {
+		return ctx.checkSelfPermission(Manifest.permission.READ_PHONE_STATE)
+				== PackageManager.PERMISSION_GRANTED;
+	}
+
 	public String getPhoneNumber() {
-		return tm.getLine1Number();
+		if (!canReadPhoneState()) return null;
+		try { return tm.getLine1Number(); } catch (SecurityException e) { return null; }
 	}
 	
 	public String getIMEI() {
-		return tm.getDeviceId();
+		if (!canReadPhoneState()) return null;
+		try { return tm.getDeviceId(); } catch (SecurityException e) { return null; }
 	}
 	
 	public String getCountryCode() {
@@ -43,7 +52,8 @@ public class SystemInfo {
 	}
 	
 	public String getSimSerial() {
-		return tm.getSimSerialNumber();
+		if (!canReadPhoneState()) return null;
+		try { return tm.getSimSerialNumber(); } catch (SecurityException e) { return null; }
 	}
 	
 	public byte[] getBasicInfos() {
